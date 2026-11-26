@@ -28,12 +28,12 @@
     const waLink = document.getElementById('chatWaLink');
     const launcher = widget.querySelector('.chat-launcher');
     const baseUrl = (widget.dataset.waUrl || '').split('?')[0];
-    let context = { company: 'EventKu', address: '', dp_percent: 30, packages: [], addons: [] };
+    let context = { company: 'AKTIVAEO', address: '', dp_percent: 30, packages: [], addons: [] };
 
     try {
         context = Object.assign(context, JSON.parse(widget.dataset.chatContext || '{}'));
     } catch (error) {
-        context = { company: 'EventKu', address: '', dp_percent: 30, packages: [], addons: [] };
+        context = { company: 'AKTIVAEO', address: '', dp_percent: 30, packages: [], addons: [] };
     }
 
     const items = [...(context.packages || []), ...(context.addons || [])];
@@ -68,7 +68,7 @@
 
     const answerFor = (text) => {
         const value = text.toLowerCase();
-        const company = context.company || 'EventKu';
+        const company = context.company || 'AKTIVAEO';
         const packages = context.packages || [];
         const addons = context.addons || [];
         const items = [...packages, ...addons];

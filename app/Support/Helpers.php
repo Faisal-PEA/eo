@@ -122,7 +122,7 @@ if (! function_exists('chat_context')) {
         }
 
         return $context = [
-            'company' => $site['company_name'] ?? 'EventKu',
+            'company' => $site['company_name'] ?? 'AKTIVAEO',
             'address' => $site['address'] ?? '',
             'phone' => $site['phone'] ?? '',
             'dp_percent' => (int) ($site['dp_percent'] ?? 30),

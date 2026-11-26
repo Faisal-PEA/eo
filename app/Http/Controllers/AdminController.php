@@ -910,7 +910,7 @@ class AdminController extends Controller
 
         Activity::record('database.backup', 'Unduh backup basis data');
 
-        return response()->download($path, 'eventku-backup-'.now()->format('Ymd-His').'.sqlite');
+        return response()->download($path, 'aktivaeo-backup-'.now()->format('Ymd-His').'.sqlite');
     }
 
     private function storeImage($file, string $folder): string

@@ -12,7 +12,7 @@ class UserSeeder extends Seeder
     {
         $accounts = [
             [
-                'name' => 'Administrator EventKu',
+                'name' => 'Administrator AKTIVAEO',
                 'email' => 'admin@eventku.com',
                 'role' => 'admin',
                 'telepon' => '081234567890',
@@ -26,7 +26,7 @@ class UserSeeder extends Seeder
                 'alamat' => 'Jakarta, Indonesia',
             ],
             [
-                'name' => 'Finance EventKu',
+                'name' => 'Finance AKTIVAEO',
                 'email' => 'finance@eventku.com',
                 'role' => 'finance',
                 'telepon' => '081234567892',
@@ -53,6 +53,7 @@ class UserSeeder extends Seeder
 
             if ($user) {
                 $user->update($account + ['status' => 'active']);
+
                 continue;
             }
 

@@ -4,8 +4,9 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', $site['company_name'] ?? 'EventKu') — {{ $site['company_name'] ?? 'EventKu' }}</title>
+    <title>@yield('title', $site['company_name'] ?? 'AKTIVAEO') — {{ $site['company_name'] ?? 'AKTIVAEO' }}</title>
     <meta name="description" content="@yield('description', $site['tagline'] ?? '')">
+    <link rel="icon" href="{{ asset('favicon.ico') }}?v=2" type="image/x-icon">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,600&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -15,11 +16,11 @@
     <script>document.documentElement.classList.add('js');</script>
 </head>
 <body class="@yield('body_class')">
-    @php($chatWa = wa_url($site['phone'] ?? '', 'Halo '.($site['company_name'] ?? 'EventKu').', saya ingin konsultasi acara.'))
+    @php($chatWa = wa_url($site['phone'] ?? '', 'Halo '.($site['company_name'] ?? 'AKTIVAEO').', saya ingin konsultasi acara.'))
     @php($chatData = json_encode(chat_context(), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES))
     <header class="site-head">
         <div class="container inner">
-            <a href="{{ route('home') }}" class="site-logo">{{ $site['company_name'] ?? 'EventKu' }}<span>.</span></a>
+            <a href="{{ route('home') }}" class="site-logo">{{ $site['company_name'] ?? 'AKTIVAEO' }}<span>.</span></a>
             <nav class="site-nav">
                 <a href="{{ route('home').'#paket' }}">Paket</a>
                 <a href="{{ route('home').'#cara-kerja' }}">Cara kerja</a>
@@ -62,7 +63,7 @@
         <div class="container">
             <div class="inner">
                 <div>
-                    <div class="site-logo" style="font-size:23px">{{ $site['company_name'] ?? 'EventKu' }}<span>.</span></div>
+                    <div class="site-logo" style="font-size:23px">{{ $site['company_name'] ?? 'AKTIVAEO' }}<span>.</span></div>
                     <p style="max-width:34ch;margin-top:12px">{{ $site['tagline'] ?? '' }}</p>
                 </div>
                 <div>
@@ -75,7 +76,7 @@
                 </div>
             </div>
             <div class="legal">
-                <span>&copy; {{ date('Y') }} {{ $site['company_legal'] ?? ($site['company_name'] ?? 'EventKu') }}</span>
+                <span>&copy; {{ date('Y') }} {{ $site['company_legal'] ?? ($site['company_name'] ?? 'AKTIVAEO') }}</span>
                 <span>Dirancang untuk cerita yang layak dikenang.</span>
             </div>
         </div>
@@ -90,9 +91,9 @@
             </button>
             <section class="chat-panel" id="chatPanel" aria-hidden="true" aria-label="Konsultasi online" inert>
                 <header class="chat-head">
-                    <span class="chat-avatar">{{ strtoupper(substr($site['company_name'] ?? 'EventKu', 0, 1)) }}</span>
+                    <span class="chat-avatar">{{ strtoupper(substr($site['company_name'] ?? 'AKTIVAEO', 0, 1)) }}</span>
                     <span class="chat-head-text">
-                        <strong>{{ $site['company_name'] ?? 'EventKu' }}</strong>
+                        <strong>{{ $site['company_name'] ?? 'AKTIVAEO' }}</strong>
                         <small><i class="chat-online-dot"></i> Siap membalas · konsultasi gratis</small>
                     </span>
                     <button type="button" class="chat-close" data-chat-toggle aria-label="Tutup konsultasi">&times;</button>
@@ -118,7 +119,7 @@
     @endif
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="{{ asset('js/interactions.js') }}?v=4"></script>
+    <script src="{{ asset('js/interactions.js') }}?v=5"></script>
     @stack('scripts')
 </body>
 </html>

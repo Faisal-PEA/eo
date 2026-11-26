@@ -34,7 +34,7 @@
     </div>
     <div class="invoice-head">
         <div>
-            <div class="brand">{{ $site['company_name'] ?? 'EventKu' }}.</div>
+            <div class="brand">{{ $site['company_name'] ?? 'AKTIVAEO' }}.</div>
             <div style="font-size:12.5px;color:var(--muted);margin-top:6px">{{ $site['address'] ?? '' }}<br>{{ $site['phone'] ?? '' }} · {{ $site['email'] ?? '' }}</div>
         </div>
         <div class="invoice-meta">
@@ -83,7 +83,7 @@
     <div class="foot">
         Pembayaran ke rekening:<br>
         <span style="white-space:pre-line">{{ $site['bank_accounts'] ?? '' }}</span><br><br>
-        Status pesanan: {{ $pesanan->status_label }}. Terima kasih telah mempercayakan acara Anda kepada {{ $site['company_name'] ?? 'EventKu' }}.
+        Status pesanan: {{ $pesanan->status_label }}. Terima kasih telah mempercayakan acara Anda kepada {{ $site['company_name'] ?? 'AKTIVAEO' }}.
     </div>
 </div>
 </body>

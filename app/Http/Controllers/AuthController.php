@@ -98,7 +98,7 @@ class AuthController extends Controller
         Auth::login($user);
         $request->session()->regenerate();
 
-        return redirect()->route('home')->with('success', 'Pendaftaran berhasil. Selamat datang di EventKu.');
+        return redirect()->route('home')->with('success', 'Pendaftaran berhasil. Selamat datang di AKTIVAEO.');
     }
 
     public function logout(Request $request)
@@ -171,7 +171,7 @@ class AuthController extends Controller
             }
 
             return redirect()->route('home')->with('success', $isNew
-                ? 'Pendaftaran berhasil dengan akun Google. Selamat datang di EventKu!'
+                ? 'Pendaftaran berhasil dengan akun Google. Selamat datang di AKTIVAEO!'
                 : 'Berhasil masuk dengan akun Google!');
         } catch (\Throwable $e) {
             \Log::error('Google OAuth callback failed: '.$e->getMessage());

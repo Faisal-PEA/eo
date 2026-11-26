@@ -16,7 +16,7 @@
 </head>
 <body>
     <h1>Pembayaran Terverifikasi</h1>
-    <div class="meta">{{ $site['company_name'] ?? 'EventKu' }} &middot; {{ $from->format('d M Y') }} s/d {{ $to->format('d M Y') }}</div>
+    <div class="meta">{{ $site['company_name'] ?? 'AKTIVAEO' }} &middot; {{ $from->format('d M Y') }} s/d {{ $to->format('d M Y') }}</div>
 
     <table>
         <thead>

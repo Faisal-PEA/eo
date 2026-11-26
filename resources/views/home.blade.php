@@ -3,12 +3,12 @@
 @section('title', 'Perayaan yang layak dikenang')
 
 @section('content')
-    @php($waLink = wa_url($site['phone'] ?? '', 'Halo '.($site['company_name'] ?? 'EventKu').', saya ingin konsultasi acara.'))
+    @php($waLink = wa_url($site['phone'] ?? '', 'Halo '.($site['company_name'] ?? 'AKTIVAEO').', saya ingin konsultasi acara.'))
     @php($officeAddress = $site['address'] ?? config('eventku.address'))
     <section class="hero">
         <div class="container hero-grid">
             <div>
-                <div class="eyebrow">{{ $site['company_name'] ?? 'EventKu' }} · Perencana Acara</div>
+                <div class="eyebrow">{{ $site['company_name'] ?? 'AKTIVAEO' }} · Perencana Acara</div>
                 <h1>Acara yang<br>terasa <em>milik Anda.</em></h1>
                 <p class="lede">{{ $site['tagline'] ?? 'Kami merancang perayaan dengan ritme yang tenang, detail yang matang, dan cerita yang bertahan jauh setelah lampu padam.' }}</p>
                 <div class="hero-actions">
@@ -207,7 +207,7 @@
                 </div>
             </div>
             <div class="map-frame">
-                <iframe src="{{ maps_embed_url($officeAddress) }}" title="Peta kantor {{ $site['company_name'] ?? 'EventKu' }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+                <iframe src="{{ maps_embed_url($officeAddress) }}" title="Peta kantor {{ $site['company_name'] ?? 'AKTIVAEO' }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
             </div>
         </div>
     </section>

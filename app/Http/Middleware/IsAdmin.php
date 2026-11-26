@@ -15,6 +15,6 @@ class IsAdmin
             return $next($request);
         }
 
-        abort(403, 'Akses Ditolak: Halaman ini hanya untuk Administrator EventKu.');
+        abort(403, 'Akses Ditolak: Halaman ini hanya untuk Administrator AKTIVAEO.');
     }
 }

@@ -9,7 +9,7 @@
                 <div>
                     <div class="eyebrow">Hubungi kami</div>
                     <h1 style="font-size:clamp(34px,5vw,60px);margin:12px 0 14px">Ceritakan acara Anda.</h1>
-                    <p style="color:var(--muted);max-width:640px;font-size:16px;line-height:1.75">Isi formulir berikut. Tim {{ $site['company_name'] ?? 'EventKu' }} akan menghubungi Anda untuk mendiskusikan konsep, tanggal, dan estimasi biaya.</p>
+                    <p style="color:var(--muted);max-width:640px;font-size:16px;line-height:1.75">Isi formulir berikut. Tim {{ $site['company_name'] ?? 'AKTIVAEO' }} akan menghubungi Anda untuk mendiskusikan konsep, tanggal, dan estimasi biaya.</p>
                 </div>
             </div>
 

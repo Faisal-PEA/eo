@@ -59,8 +59,8 @@ class SettingController extends Controller
     private function default(string $key): mixed
     {
         return match ($key) {
-            'company_name' => config('eventku.company_name', 'EventKu'),
-            'company_legal' => config('eventku.legal', 'EventKu'),
+            'company_name' => config('eventku.company_name', 'AKTIVAEO'),
+            'company_legal' => config('eventku.company_legal', 'AKTIVAEO Creative Studio'),
             'tagline' => config('eventku.tagline', ''),
             'phone' => config('eventku.phone', ''),
             'email' => config('eventku.email', ''),

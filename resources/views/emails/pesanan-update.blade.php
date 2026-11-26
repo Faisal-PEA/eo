@@ -6,7 +6,7 @@
 </head>
 <body style="font-family: Georgia, 'Times New Roman', serif; background:#f7f3ec; color:#1c1917; padding:32px;">
     <div style="max-width:560px;margin:0 auto;background:#fffdf9;border:1px solid #e7ddcf;padding:36px;">
-        <p style="font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#8a7f72;margin:0 0 12px;">{{ setting('company_name', 'EventKu') }}</p>
+        <p style="font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#8a7f72;margin:0 0 12px;">{{ setting('company_name', 'AKTIVAEO') }}</p>
         <h1 style="font-size:26px;line-height:1.2;margin:0 0 18px;font-weight:600;">{{ $headline }}</h1>
         <p style="font-size:15px;line-height:1.7;color:#4a4139;">{{ $body }}</p>
         @if($note)
