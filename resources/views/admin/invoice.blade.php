@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <title>Invoice {{ $pesanan->kode_pesanan }}</title>
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-    <link href="{{ asset('css/theme.css') }}?v=2" rel="stylesheet">
+    <link href="{{ asset('css/theme.css') }}?v=10" rel="stylesheet">
     <style>
         body { background: #fff; }
         .invoice { width: min(820px, 100%); margin: 40px auto; padding: 0 24px; }

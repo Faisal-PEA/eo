@@ -41,6 +41,7 @@
 
                         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px">
                             <a href="{{ route('pesanan.show', $pesanan->id) }}" class="btn btn-ghost btn-sm">Detail & bayar</a>
+                            <a href="{{ route('pesanan.invoice', $pesanan->id) }}" class="btn btn-ghost btn-sm">Invoice</a>
                             @if($pesanan->status === 'pending')
                                 <a href="{{ route('pesanan.edit', $pesanan->id) }}" class="btn btn-ghost btn-sm">Ubah</a>
                             @endif

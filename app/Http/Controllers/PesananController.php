@@ -6,6 +6,7 @@ use App\Models\Addon;
 use App\Models\Paket;
 use App\Models\Pesanan;
 use App\Models\PesananStatusHistory;
+use App\Models\Setting;
 use App\Support\Activity;
 use App\Support\Notifier;
 use Illuminate\Http\Request;
@@ -43,7 +44,7 @@ class PesananController extends Controller
         }
 
         $addons = Addon::active()->orderBy('nama_addon')->get();
-        $dpPercent = \App\Models\Setting::dpPercent();
+        $dpPercent = Setting::dpPercent();
 
         return view('pesanan.create', compact('paket', 'addons', 'dpPercent'));
     }
@@ -123,6 +124,16 @@ class PesananController extends Controller
             ->firstOrFail();
 
         return view('pesanan.show', compact('pesanan'));
+    }
+
+    public function invoice($id)
+    {
+        $pesanan = Pesanan::with(['user', 'paket', 'addons', 'pembayarans'])
+            ->where('id', $id)
+            ->where('user_id', Auth::id())
+            ->firstOrFail();
+
+        return view('pesanan.invoice', compact('pesanan'));
     }
 
     public function edit($id)

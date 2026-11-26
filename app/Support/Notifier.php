@@ -48,6 +48,28 @@ class Notifier
         }
     }
 
+    public static function reminder(Pesanan $pesanan, string $headline, string $body): void
+    {
+        if (! setting('notify_email', true)) {
+            return;
+        }
+
+        try {
+            $email = $pesanan->user?->email;
+            if (! $email) {
+                return;
+            }
+
+            Mail::to($email)->send(new PesananUpdateMail(
+                $pesanan,
+                $headline,
+                $body,
+                'Pengingat otomatis dari '.setting('company_name', config('eventku.company_name')),
+            ));
+        } catch (\Throwable) {
+        }
+    }
+
     private static function label(?string $status): string
     {
         return Pesanan::STATUSES[$status] ?? ucfirst((string) $status);

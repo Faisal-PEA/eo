@@ -69,57 +69,112 @@
     const answerFor = (text) => {
         const value = text.toLowerCase();
         const company = context.company || 'EventKu';
+        const packages = context.packages || [];
+        const addons = context.addons || [];
+        const items = [...packages, ...addons];
+        const wa = context.wa_url || baseUrl || '';
+        const joinItems = (arr) => arr.map((item) => `${item.nama} (${item.harga})`).join(', ');
 
-        if (/makan|catering|menu|hidangan|food|coffee break/.test(value)) {
-            const food = items.filter((item) => /makan|catering|menu|hidangan|coffee break/.test((item.deskripsi || '').toLowerCase()));
-
-            if (food.length) {
-                const detail = food.slice(0, 2).map((item) => `${item.nama} (${item.kategori}) — ${item.deskripsi}`).join(' ');
-                return `Dari katalog kami: ${detail} Detail menu dan jam penyajian bisa disesuaikan; tanyakan lewat WhatsApp.`;
+        if (/testimoni|ulasan|review|pengalaman klien/.test(value)) {
+            const testimonis = context.testimonis || [];
+            if (!testimonis.length) {
+                return `Belum ada testimoni aktif yang ditampilkan di website ${company}.`;
             }
-
-            return 'Belum ada jadwal makan yang tercantum di katalog website. Kami bisa susun menu dan jadwal sesuai paket — lanjut ke WhatsApp untuk detail.';
+            const sample = testimonis.slice(0, 2)
+                .map((item) => `${item.nama}${item.peran ? ' — '+item.peran : ''}: "${item.isi}"`)
+                .join(' ');
+            return `${testimonis.length} testimoni ditampilkan di website. Contoh: ${sample}`;
         }
 
-        if (/paket|harga|biaya|produk|berapa/.test(value)) {
-            const named = items.find((item) => (item.nama || '').toLowerCase() && value.includes((item.nama || '').toLowerCase()));
+        if (/galeri|foto|portofolio|dokumentasi acara/.test(value)) {
+            const count = Number(context.gallery_count || 0);
+            return count
+                ? `Galeri website berisi ${count} foto. Lihat: ${context.gallery_url || ''}`.trim()
+                : 'Galeri website belum berisi foto.';
+        }
 
-            if (named) {
-                return `${named.nama} — ${named.kategori}, ${named.harga}. ${named.deskripsi || ''}`.trim();
+        if (/makan|catering|menu|hidangan|food|coffee break/.test(value)) {
+            const food = items.filter((item) => /makan|catering|menu|hidangan|coffee break/
+                .test(`${item.nama} ${item.kategori || ''} ${item.deskripsi || ''}`.toLowerCase()));
+
+            if (!food.length) {
+                return 'Belum ada paket atau add-on yang menyebut catering, menu makan, atau coffee break di katalog website.';
             }
 
-            const packages = context.packages || [];
+            return `Yang tercantum di katalog: ${food.slice(0, 2)
+                .map((item) => `${item.nama} — ${item.deskripsi || item.kategori || ''}`).join(' ')}`.trim();
+        }
 
+        if (/dp|bayar|pembayaran|transfer|midtrans|rekening/.test(value)) {
+            let reply = `DP ${context.dp_percent || 30}% dari total pesanan.`;
+            const banks = (context.bank_accounts || '').replace(/\r?\n/g, '; ').trim();
+            if (banks) {
+                reply += ` Transfer ke ${banks}.`;
+            }
+            if (context.midtrans_enabled) {
+                reply += ' Pembayaran Midtrans tersedia saat checkout.';
+            }
+            return reply;
+        }
+
+        if (!/add.?on|tambahan/.test(value) && /paket|harga|biaya|produk|apa saja|berapa/.test(value)) {
+            const named = items.find((item) => (item.nama || '').toLowerCase() && value.includes((item.nama || '').toLowerCase()));
+            if (named) {
+                return `${named.nama} — ${named.kategori || 'Katalog'}, ${named.harga}. ${named.deskripsi || ''}`.trim();
+            }
+            const categoryMatches = packages.filter((item) => {
+                const category = (item.kategori || '').toLowerCase();
+                return category && value.includes(category);
+            });
+            if (categoryMatches.length) {
+                return `${categoryMatches.length} paket ${categoryMatches[0].kategori}: ${joinItems(categoryMatches)}. Detail: ${context.packages_url || ''}`.trim();
+            }
+            const nameMatches = packages.filter((item) => (item.nama || '').toLowerCase()
+                .split(/\s+/).some((word) => word.length > 3 && value.includes(word)));
+            if (nameMatches.length) {
+                return `Paket yang cocok: ${joinItems(nameMatches)}. Detail: ${context.packages_url || ''}`.trim();
+            }
             if (packages.length) {
-                const list = packages.slice(0, 3).map((item) => `${item.nama} (${item.harga})`).join(', ');
-                return `Paket yang tersedia: ${list}. Lihat halaman Paket untuk detail atau lanjut ke WhatsApp untuk rekomendasi.`;
+                return `${packages.length} paket tersedia: ${joinItems(packages)}. Detail: ${context.packages_url || ''}`.trim();
             }
         }
 
         if (/add.?on|tambahan|dokumentasi|drone|photobooth|band|mc|sound|efek/.test(value)) {
-            const addons = context.addons || [];
-
-            if (addons.length) {
-                const list = addons.slice(0, 4).map((item) => `${item.nama} (${item.harga})`).join(', ');
-                return `Add-on yang tersedia: ${list}. Semua bisa ditambahkan ke paket melalui WhatsApp.`;
+            const tokens = ['dokumentasi', 'drone', 'photobooth', 'band', 'mc', 'sound', 'efek']
+                .filter((token) => value.includes(token));
+            const source = tokens.length
+                ? addons.filter((item) => tokens.some((token) =>
+                    `${item.nama} ${item.kategori || ''}`.toLowerCase().includes(token)))
+                : addons;
+            if (source.length) {
+                return `Add-on yang tersedia: ${joinItems(source)}. Tambahkan lewat form kontak: ${context.contact_url || ''}`.trim();
             }
         }
 
-        if (/dp|bayar|pembayaran|transfer|midtrans/.test(value)) {
-            return `DP saat ini ${context.dp_percent || 30}% dari total pesanan. Pembayaran bisa melalui transfer atau Midtrans; nominalnya muncul setelah paket dipilih.`;
-        }
-
-        if (/lokasi|alamat|dimana|kantor/.test(value)) {
+        if (/lokasi|alamat|dimana|kantor|maps/.test(value)) {
             return context.address
-                ? `Kantor ${company} berada di ${context.address}. Buka menu Lokasi untuk peta atau minta petunjuk arah via WhatsApp.`
-                : 'Alamat kantor belum tersedia di website.';
+                ? `Alamat ${company}: ${context.address}. Peta: ${context.map_url || context.location_url || ''}`.trim()
+                : `Alamat ${company} belum tersedia di website.`;
         }
 
-        if (/tanggal|jadwal acara|kosong|booking|tersedia/.test(value)) {
-            return 'Ketersediaan tanggal tidak ditampilkan otomatis di website. Kirim tanggal rencana Anda lewat WhatsApp agar tim mengecek.';
+        if (/tanggal|jadwal|kosong|booking|tersedia|kalender/.test(value)) {
+            let reply = `Cek kalender ketersediaan website: ${context.calendar_url || ''}. Tanggal terbooked ditandai di sana.`.trim();
+            if (wa) {
+                reply += ` Konfirmasi via WhatsApp: ${wa}`;
+            }
+            return reply;
         }
 
-        return `Saya menjawab berdasarkan data yang tersedia di website ${company}. Untuk detail di luar katalog, lanjut ke WhatsApp, ya.`;
+        if (/kontak|hubungi|form|pertanyaan/.test(value)) {
+            return `Form konsultasi: ${context.contact_url || ''}. WhatsApp: ${wa || 'belum tersedia'}`.trim();
+        }
+
+        if (/acara|event|tamu|klien/.test(value)) {
+            const stats = context.stats || {};
+            return `Data di website: ${stats.events || 0} acara selesai, ${stats.guests || 0} tamu, ${stats.clients || 0} klien.`;
+        }
+
+        return `Saya hanya menjawab dari data yang ditampilkan di website ${company}. Untuk detail lain, pakai form kontak: ${context.contact_url || ''}`.trim();
     };
 
     const send = (text) => {

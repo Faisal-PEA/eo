@@ -9,6 +9,7 @@
         'paket' => ['label' => 'Paket', 'items' => $pakets, 'title' => fn($m) => $m->nama_paket],
         'galeri' => ['label' => 'Galeri', 'items' => $galeris, 'title' => fn($m) => $m->judul],
         'addon' => ['label' => 'Add-on', 'items' => $addons, 'title' => fn($m) => $m->nama_addon],
+        'lead' => ['label' => 'Lead', 'items' => $leads, 'title' => fn($m) => $m->nama.' · '.$m->email],
         'user' => ['label' => 'Pengguna', 'items' => $users, 'title' => fn($m) => $m->name.' · '.$m->email],
     ])
 

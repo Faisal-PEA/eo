@@ -131,7 +131,7 @@
                                     </td>
                                     <td class="pe-4 py-3 text-end">
                                         <div class="d-flex justify-content-end gap-2">
-                                            <a href="{{ route('pesanan.show', $pesanan->id) }}" class="btn btn-sm btn-teal px-3" title="Lihat Invoice & Bukti Bayar">
+                                            <a href="{{ route('pesanan.invoice', $pesanan->id) }}" class="btn btn-sm btn-teal px-3" title="Lihat Invoice & Bukti Bayar">
                                                 <i class="bi bi-receipt me-1"></i> Invoice
                                             </a>
                                             @if($pesanan->status === 'pending')

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Addon;
 use App\Models\Galeri;
+use App\Models\Lead;
 use App\Models\Paket;
 use App\Models\Pesanan;
 use App\Models\User;
@@ -22,6 +23,7 @@ class TrashController extends Controller
             'pakets' => Paket::onlyTrashed()->latest('deleted_at')->get(),
             'galeris' => Galeri::onlyTrashed()->latest('deleted_at')->get(),
             'addons' => Addon::onlyTrashed()->latest('deleted_at')->get(),
+            'leads' => Lead::onlyTrashed()->latest('deleted_at')->get(),
             'users' => User::onlyTrashed()->latest('deleted_at')->get(),
         ];
 
@@ -31,7 +33,7 @@ class TrashController extends Controller
     public function restore(Request $request)
     {
         $request->validate([
-            'type' => 'required|in:pesanan,paket,galeri,addon,user',
+            'type' => 'required|in:pesanan,paket,galeri,addon,lead,user',
             'id' => 'required|integer',
         ]);
 
@@ -46,7 +48,7 @@ class TrashController extends Controller
     public function destroy(Request $request)
     {
         $request->validate([
-            'type' => 'required|in:pesanan,paket,galeri,addon,user',
+            'type' => 'required|in:pesanan,paket,galeri,addon,lead,user',
             'id' => 'required|integer',
         ]);
 
@@ -77,7 +79,7 @@ class TrashController extends Controller
         }
 
         if ($request->type === 'pesanan') {
-            $pesanan->pembayarans()->get()->each(function ($pembayaran) {
+            $model->pembayarans()->get()->each(function ($pembayaran) {
                 File::delete(public_path('uploads/bukti/'.$pembayaran->bukti_transfer));
             });
         }
@@ -95,6 +97,7 @@ class TrashController extends Controller
             'paket' => Paket::class,
             'galeri' => Galeri::class,
             'addon' => Addon::class,
+            'lead' => Lead::class,
             'user' => User::class,
         };
     }

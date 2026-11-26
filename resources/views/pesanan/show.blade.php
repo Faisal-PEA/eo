@@ -17,7 +17,10 @@
                     <h1 style="font-size:clamp(30px,4.2vw,48px);margin:10px 0 6px">{{ $pesanan->paket?->nama_paket ?? 'Paket acara' }}</h1>
                     <div style="color:var(--muted);font-size:14px">{{ $pesanan->tanggal_event?->translatedFormat('l, d F Y') }} · {{ $pesanan->lokasi }}</div>
                 </div>
-                <span class="badge {{ $pesanan->status === 'pending' ? 'badge-pending' : ($pesanan->status === 'dp_paid' ? 'badge-dp' : ($pesanan->status === 'cancelled' ? 'badge-danger' : 'badge-ok')) }}" style="font-size:12px;padding:7px 12px">{{ $pesanan->status_label }}</span>
+                <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+                    <a href="{{ route('pesanan.invoice', $pesanan->id) }}" class="btn btn-ghost btn-sm">Unduh invoice</a>
+                    <span class="badge {{ $pesanan->status === 'pending' ? 'badge-pending' : ($pesanan->status === 'dp_paid' ? 'badge-dp' : ($pesanan->status === 'cancelled' ? 'badge-danger' : 'badge-ok')) }}" style="font-size:12px;padding:7px 12px">{{ $pesanan->status_label }}</span>
+                </div>
             </div>
 
             <div class="detail-grid" style="margin-top:26px">

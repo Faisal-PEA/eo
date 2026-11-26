@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Addon;
 use App\Models\Galeri;
 use App\Models\Kategori;
+use App\Models\Lead;
 use App\Models\Paket;
 use App\Models\Pembayaran;
 use App\Models\Pesanan;
@@ -26,6 +27,7 @@ class AdminController extends Controller
         $totalPesanan = Pesanan::count();
         $totalCustomer = User::where('role', 'customer')->count();
         $totalPaket = Paket::count();
+        $leadBaru = Lead::where('status', 'baru')->count();
         $pesananPending = Pesanan::whereIn('status', ['pending', 'dp_paid'])->count();
 
         $totalPendapatan = (float) DB::table('pembayarans')->where('status', 'verified')->sum('jumlah');
@@ -63,7 +65,7 @@ class AdminController extends Controller
         }
 
         return view('admin.dashboard', compact(
-            'totalPesanan', 'totalCustomer', 'totalPaket', 'totalPendapatan', 'piutang',
+            'totalPesanan', 'totalCustomer', 'totalPaket', 'leadBaru', 'totalPendapatan', 'piutang',
             'pesananPending', 'pembayaranPending', 'pesananTerbaru', 'grafikPesanan',
             'grafikPendapatan', 'statusCounts', 'upcoming'
         ));
@@ -552,6 +554,48 @@ class AdminController extends Controller
         Activity::record('testimoni.deleted', 'Testimoni dihapus: '.$testimoni->nama, $testimoni);
 
         return back()->with('success', 'Testimoni dipindahkan ke sampah.');
+    }
+
+    public function leadIndex(Request $request)
+    {
+        $query = Lead::query();
+
+        if ($request->filled('status') && $request->status !== 'all') {
+            $query->where('status', $request->status);
+        }
+
+        if ($request->filled('search')) {
+            $search = '%'.$request->search.'%';
+            $query->where(fn ($q) => $q->where('nama', 'like', $search)
+                ->orWhere('email', 'like', $search)
+                ->orWhere('telepon', 'like', $search));
+        }
+
+        $leads = $query->latest()->paginate(15)->appends($request->all());
+
+        return view('admin.leads', compact('leads'));
+    }
+
+    public function leadUpdate(Request $request, $id)
+    {
+        $lead = Lead::findOrFail($id);
+        $data = $request->validate([
+            'status' => 'required|in:'.implode(',', array_keys(Lead::STATUSES)),
+        ]);
+
+        $lead->update($data);
+        Activity::record('lead.updated', 'Status lead diperbarui: '.$lead->nama.' → '.$lead->status_label, $lead);
+
+        return back()->with('success', 'Status lead diperbarui.');
+    }
+
+    public function leadDestroy($id)
+    {
+        $lead = Lead::findOrFail($id);
+        $lead->delete();
+        Activity::record('lead.deleted', 'Lead dihapus: '.$lead->nama, $lead);
+
+        return back()->with('success', 'Lead dipindahkan ke sampah.');
     }
 
     public function addonIndex(Request $request)

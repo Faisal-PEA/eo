@@ -32,6 +32,11 @@
             <div class="v">{{ number_format($totalPaket) }}</div>
             <div class="n">Katalog publik</div>
         </div>
+        <div class="stat">
+            <div class="k">Lead Baru</div>
+            <div class="v">{{ number_format($leadBaru) }}</div>
+            <div class="n"><a href="{{ route('admin.leads.index') }}" style="color:var(--accent)">Lihat calon klien →</a></div>
+        </div>
     </div>
 
     <div class="grid-2">

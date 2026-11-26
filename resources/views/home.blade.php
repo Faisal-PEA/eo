@@ -14,6 +14,7 @@
                 <div class="hero-actions">
                     <a href="{{ route('paket.index') }}" class="btn btn-accent">Lihat paket</a>
                     <a href="{{ route('galeri.index') }}" class="btn btn-ghost">Galeri acara</a>
+                    <a href="{{ route('kontak') }}" class="btn btn-ghost">Form konsultasi</a>
                     @if($waLink)
                         <a href="{{ $waLink }}" class="btn btn-ghost" target="_blank" rel="noopener">Konsultasi WhatsApp</a>
                     @endif
@@ -220,6 +221,7 @@
             </div>
             <div style="display:flex;flex-direction:column;gap:10px">
                 <a href="{{ route('paket.index') }}" class="btn btn-accent btn-block">Pilih paket</a>
+                <a href="{{ route('kontak') }}" class="btn btn-ghost btn-block">Isi form konsultasi</a>
                 @if($waLink)
                     <a href="{{ $waLink }}" class="btn btn-ghost btn-block" target="_blank" rel="noopener">Konsultasi WhatsApp</a>
                 @endif

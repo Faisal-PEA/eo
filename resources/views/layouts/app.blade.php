@@ -10,7 +10,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,600&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="{{ asset('css/theme.css') }}?v=9" rel="stylesheet">
+    <link href="{{ asset('css/theme.css') }}?v=10" rel="stylesheet">
     @stack('head')
     <script>document.documentElement.classList.add('js');</script>
 </head>
@@ -26,6 +26,8 @@
                 <a href="{{ route('home').'#galeri' }}" class="{{ request()->routeIs('galeri.*') ? 'active' : '' }}">Galeri</a>
                 <a href="{{ route('home').'#testimoni' }}">Testimoni</a>
                 <a href="{{ route('home').'#lokasi' }}">Lokasi</a>
+                <a href="{{ route('kalender.index') }}" class="{{ request()->routeIs('kalender.*') ? 'active' : '' }}">Kalender</a>
+                <a href="{{ route('kontak') }}" class="{{ request()->routeIs('kontak*') ? 'active' : '' }}">Kontak</a>
                 @auth
                     @if(auth()->user()->canManageOperations() || auth()->user()->canManageFinance())
                         <a href="{{ route('admin.dashboard') }}">Panel</a>
@@ -96,12 +98,14 @@
                     <button type="button" class="chat-close" data-chat-toggle aria-label="Tutup konsultasi">&times;</button>
                 </header>
                 <div class="chat-body" id="chatBody" aria-live="polite">
-                    <div class="chat-bubble bot">Halo! Saya bisa jawab soal paket, harga, add-on, dan lokasi dari data website. Ada yang ingin ditanyakan?</div>
+                    <div class="chat-bubble bot">Halo! Saya menjawab dari data website: paket, harga, add-on, lokasi, galeri, testimoni, dan kalender tanggal. Ada yang ingin ditanyakan?</div>
                     <div class="chat-quick">
                         <button type="button" data-chat-reply="Saya ingin melihat paket dan harga">Paket &amp; harga</button>
                         <button type="button" data-chat-reply="Jadwal makan dan catering seperti apa?">Jadwal makan</button>
                         <button type="button" data-chat-reply="Add-on apa saja yang tersedia?">Add-on</button>
                         <button type="button" data-chat-reply="Saya ingin mengecek tanggal kosong">Cek tanggal</button>
+                        <button type="button" data-chat-reply="Testimoni seperti apa?">Testimoni</button>
+                        <button type="button" data-chat-reply="Di mana lokasi kantor?">Lokasi</button>
                     </div>
                 </div>
                 <form class="chat-form" id="chatForm">
@@ -114,7 +118,7 @@
     @endif
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="{{ asset('js/interactions.js') }}?v=2"></script>
+    <script src="{{ asset('js/interactions.js') }}?v=4"></script>
     @stack('scripts')
 </body>
 </html>

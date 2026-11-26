@@ -10,6 +10,8 @@ use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\GaleriController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\KalenderPublikController;
+use App\Http\Controllers\KontakController;
 use App\Http\Controllers\PaketController;
 use App\Http\Controllers\PaymentGatewayController;
 use App\Http\Controllers\PembayaranController;
@@ -20,6 +22,9 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/paket', [PaketController::class, 'index'])->middleware('customer')->name('paket.index');
 Route::get('/paket/{id}', [PaketController::class, 'show'])->middleware('customer')->name('paket.show')->whereNumber('id');
 Route::get('/galeri', [GaleriController::class, 'index'])->name('galeri.index');
+Route::get('/kalender', [KalenderPublikController::class, 'index'])->name('kalender.index');
+Route::get('/kontak', [KontakController::class, 'index'])->name('kontak');
+Route::post('/kontak', [KontakController::class, 'store'])->name('kontak.store');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
@@ -41,6 +46,7 @@ Route::middleware(['auth', 'role', 'customer'])->group(function () {
     Route::get('/pesanan/buat/{paket_id}', [PesananController::class, 'create'])->name('pesanan.create')->whereNumber('paket_id');
     Route::get('/pesanan', [PesananController::class, 'index'])->name('pesanan.index');
     Route::post('/pesanan', [PesananController::class, 'store'])->name('pesanan.store');
+    Route::get('/pesanan/{id}/invoice', [PesananController::class, 'invoice'])->name('pesanan.invoice')->whereNumber('id');
     Route::get('/pesanan/{id}', [PesananController::class, 'show'])->name('pesanan.show')->whereNumber('id');
     Route::get('/pesanan/{id}/edit', [PesananController::class, 'edit'])->name('pesanan.edit')->whereNumber('id');
     Route::put('/pesanan/{id}', [PesananController::class, 'update'])->name('pesanan.update')->whereNumber('id');
@@ -94,6 +100,10 @@ Route::middleware(['auth', 'role:admin,staff,finance'])->prefix('admin')->name('
         Route::post('/testimoni', [AdminController::class, 'testimoniStore'])->name('testimoni.store');
         Route::put('/testimoni/{id}', [AdminController::class, 'testimoniUpdate'])->name('testimoni.update')->whereNumber('id');
         Route::delete('/testimoni/{id}', [AdminController::class, 'testimoniDestroy'])->name('testimoni.destroy')->whereNumber('id');
+
+        Route::get('/leads', [AdminController::class, 'leadIndex'])->name('leads.index');
+        Route::put('/leads/{id}', [AdminController::class, 'leadUpdate'])->name('leads.update')->whereNumber('id');
+        Route::delete('/leads/{id}', [AdminController::class, 'leadDestroy'])->name('leads.destroy')->whereNumber('id');
 
         Route::get('/addon', [AdminController::class, 'addonIndex'])->name('addon.index');
         Route::post('/addon', [AdminController::class, 'addonStore'])->name('addon.store');
