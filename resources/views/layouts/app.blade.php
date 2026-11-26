@@ -10,16 +10,22 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,600&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="{{ asset('css/theme.css') }}?v=5" rel="stylesheet">
+    <link href="{{ asset('css/theme.css') }}?v=9" rel="stylesheet">
     @stack('head')
+    <script>document.documentElement.classList.add('js');</script>
 </head>
 <body class="@yield('body_class')">
+    @php($chatWa = wa_url($site['phone'] ?? '', 'Halo '.($site['company_name'] ?? 'EventKu').', saya ingin konsultasi acara.'))
+    @php($chatData = json_encode(chat_context(), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES))
     <header class="site-head">
         <div class="container inner">
             <a href="{{ route('home') }}" class="site-logo">{{ $site['company_name'] ?? 'EventKu' }}<span>.</span></a>
             <nav class="site-nav">
-                <a href="{{ route('paket.index') }}" class="{{ request()->routeIs('paket.*') ? 'active' : '' }}">Paket</a>
-                <a href="{{ route('galeri.index') }}" class="{{ request()->routeIs('galeri.*') ? 'active' : '' }}">Galeri</a>
+                <a href="{{ route('home').'#paket' }}">Paket</a>
+                <a href="{{ route('home').'#cara-kerja' }}">Cara kerja</a>
+                <a href="{{ route('home').'#galeri' }}" class="{{ request()->routeIs('galeri.*') ? 'active' : '' }}">Galeri</a>
+                <a href="{{ route('home').'#testimoni' }}">Testimoni</a>
+                <a href="{{ route('home').'#lokasi' }}">Lokasi</a>
                 @auth
                     @if(auth()->user()->canManageOperations() || auth()->user()->canManageFinance())
                         <a href="{{ route('admin.dashboard') }}">Panel</a>
@@ -73,7 +79,42 @@
         </div>
     </footer>
 
+    @if($chatWa)
+        <div class="chat-widget" id="chatWidget" data-wa-url="{{ $chatWa }}" data-chat-context="{{ $chatData }}">
+            <button type="button" class="chat-launcher" data-chat-toggle aria-expanded="false" aria-controls="chatPanel" aria-label="Buka konsultasi">
+                <span class="chat-badge">WA</span>
+                <span class="chat-launcher-label">Tanya kami</span>
+                <span class="chat-online-dot"></span>
+            </button>
+            <section class="chat-panel" id="chatPanel" aria-hidden="true" aria-label="Konsultasi online" inert>
+                <header class="chat-head">
+                    <span class="chat-avatar">{{ strtoupper(substr($site['company_name'] ?? 'EventKu', 0, 1)) }}</span>
+                    <span class="chat-head-text">
+                        <strong>{{ $site['company_name'] ?? 'EventKu' }}</strong>
+                        <small><i class="chat-online-dot"></i> Siap membalas · konsultasi gratis</small>
+                    </span>
+                    <button type="button" class="chat-close" data-chat-toggle aria-label="Tutup konsultasi">&times;</button>
+                </header>
+                <div class="chat-body" id="chatBody" aria-live="polite">
+                    <div class="chat-bubble bot">Halo! Saya bisa jawab soal paket, harga, add-on, dan lokasi dari data website. Ada yang ingin ditanyakan?</div>
+                    <div class="chat-quick">
+                        <button type="button" data-chat-reply="Saya ingin melihat paket dan harga">Paket &amp; harga</button>
+                        <button type="button" data-chat-reply="Jadwal makan dan catering seperti apa?">Jadwal makan</button>
+                        <button type="button" data-chat-reply="Add-on apa saja yang tersedia?">Add-on</button>
+                        <button type="button" data-chat-reply="Saya ingin mengecek tanggal kosong">Cek tanggal</button>
+                    </div>
+                </div>
+                <form class="chat-form" id="chatForm">
+                    <input id="chatInput" type="text" placeholder="Tulis pertanyaan Anda…" autocomplete="off" required>
+                    <button type="submit" aria-label="Kirim pesan">&rarr;</button>
+                </form>
+                <a class="chat-wa-link" id="chatWaLink" href="{{ $chatWa }}" target="_blank" rel="noopener">Lanjut ke WhatsApp</a>
+            </section>
+        </div>
+    @endif
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ asset('js/interactions.js') }}?v=2"></script>
     @stack('scripts')
 </body>
 </html>

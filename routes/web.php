@@ -90,6 +90,11 @@ Route::middleware(['auth', 'role:admin,staff,finance'])->prefix('admin')->name('
         Route::put('/galeri/{id}', [AdminController::class, 'galeriUpdate'])->name('galeri.update')->whereNumber('id');
         Route::delete('/galeri/{id}', [AdminController::class, 'galeriDestroy'])->name('galeri.destroy')->whereNumber('id');
 
+        Route::get('/testimoni', [AdminController::class, 'testimoniIndex'])->name('testimoni.index');
+        Route::post('/testimoni', [AdminController::class, 'testimoniStore'])->name('testimoni.store');
+        Route::put('/testimoni/{id}', [AdminController::class, 'testimoniUpdate'])->name('testimoni.update')->whereNumber('id');
+        Route::delete('/testimoni/{id}', [AdminController::class, 'testimoniDestroy'])->name('testimoni.destroy')->whereNumber('id');
+
         Route::get('/addon', [AdminController::class, 'addonIndex'])->name('addon.index');
         Route::post('/addon', [AdminController::class, 'addonStore'])->name('addon.store');
         Route::put('/addon/{id}', [AdminController::class, 'addonUpdate'])->name('addon.update')->whereNumber('id');

@@ -9,6 +9,7 @@ use App\Models\Paket;
 use App\Models\Pembayaran;
 use App\Models\Pesanan;
 use App\Models\PesananStatusHistory;
+use App\Models\Testimoni;
 use App\Models\User;
 use App\Support\Activity;
 use App\Support\Notifier;
@@ -470,6 +471,87 @@ class AdminController extends Controller
         Activity::record('gallery.deleted', 'Foto galeri dihapus: '.$galeri->judul, $galeri);
 
         return back()->with('success', 'Foto galeri dipindahkan ke sampah.');
+    }
+
+    public function testimoniIndex(Request $request)
+    {
+        $query = Testimoni::query();
+
+        if ($request->filled('search')) {
+            $query->where('nama', 'like', '%'.$request->search.'%');
+        }
+
+        $testimonis = $query->ordered()->paginate(12)->appends($request->all());
+
+        return view('admin.testimoni', compact('testimonis'));
+    }
+
+    public function testimoniStore(Request $request)
+    {
+        $request->validate([
+            'nama' => 'required|string|max:255',
+            'peran' => 'nullable|string|max:150',
+            'isi' => 'required|string|max:1000',
+            'rating' => 'required|integer|min:1|max:5',
+            'gambar' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:3072',
+            'urutan' => 'nullable|integer|min:0',
+        ]);
+
+        $testimoni = Testimoni::create([
+            'nama' => $request->nama,
+            'peran' => $request->peran,
+            'isi' => $request->isi,
+            'rating' => (int) $request->rating,
+            'gambar' => $request->hasFile('gambar') ? $this->storeImage($request->file('gambar'), 'testimoni') : null,
+            'is_active' => $request->boolean('is_active'),
+            'urutan' => (int) $request->input('urutan', 0),
+        ]);
+
+        Activity::record('testimoni.created', 'Testimoni ditambahkan: '.$testimoni->nama, $testimoni);
+
+        return back()->with('success', 'Testimoni berhasil ditambahkan.');
+    }
+
+    public function testimoniUpdate(Request $request, $id)
+    {
+        $testimoni = Testimoni::findOrFail($id);
+
+        $request->validate([
+            'nama' => 'required|string|max:255',
+            'peran' => 'nullable|string|max:150',
+            'isi' => 'required|string|max:1000',
+            'rating' => 'required|integer|min:1|max:5',
+            'gambar' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:3072',
+            'urutan' => 'nullable|integer|min:0',
+        ]);
+
+        $data = [
+            'nama' => $request->nama,
+            'peran' => $request->peran,
+            'isi' => $request->isi,
+            'rating' => (int) $request->rating,
+            'is_active' => $request->boolean('is_active'),
+            'urutan' => (int) $request->input('urutan', 0),
+        ];
+
+        if ($request->hasFile('gambar')) {
+            File::delete(public_path('uploads/testimoni/'.$testimoni->gambar));
+            $data['gambar'] = $this->storeImage($request->file('gambar'), 'testimoni');
+        }
+
+        $testimoni->update($data);
+        Activity::record('testimoni.updated', 'Testimoni diperbarui: '.$testimoni->nama, $testimoni);
+
+        return back()->with('success', 'Testimoni diperbarui.');
+    }
+
+    public function testimoniDestroy($id)
+    {
+        $testimoni = Testimoni::findOrFail($id);
+        $testimoni->delete();
+        Activity::record('testimoni.deleted', 'Testimoni dihapus: '.$testimoni->nama, $testimoni);
+
+        return back()->with('success', 'Testimoni dipindahkan ke sampah.');
     }
 
     public function addonIndex(Request $request)
