@@ -5,7 +5,7 @@
 
 @section('actions')
     <a href="{{ route('admin.laporan.export', request()->query()) }}" class="btn btn-ghost btn-sm">Ekspor CSV</a>
-    <a href="{{ route('admin.laporan.pembayaran.export', request()->query()) }}" class="btn btn-ghost btn-sm">Ekspor Pembayaran</a>
+    <a href="{{ route('admin.laporan.export.pdf', request()->query()) }}" class="btn btn-ghost btn-sm">Ekspor PDF</a>
 @endsection
 
 @section('content')

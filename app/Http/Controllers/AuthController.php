@@ -112,6 +112,10 @@ class AuthController extends Controller
 
     public function redirectToGoogle()
     {
+        if (! config('services.google.client_id') || ! config('services.google.client_secret')) {
+            return redirect()->route('login')->with('error', 'Login Google belum dikonfigurasi. Silakan masuk dengan email dan password.');
+        }
+
         return Socialite::driver('google')->redirect();
     }
 
@@ -125,6 +129,8 @@ class AuthController extends Controller
             $user = User::where('google_id', $googleUser->getId())
                 ->orWhere('email', $googleUser->getEmail())
                 ->first();
+
+            $isNew = ! $user;
 
             if ($user) {
                 $update = ['google_id' => $googleUser->getId()];
@@ -164,8 +170,12 @@ class AuthController extends Controller
                 return redirect()->route('admin.dashboard')->with('success', 'Selamat datang kembali, '.$user->name.'!');
             }
 
-            return redirect()->route('home')->with('success', 'Berhasil masuk dengan akun Google!');
+            return redirect()->route('home')->with('success', $isNew
+                ? 'Pendaftaran berhasil dengan akun Google. Selamat datang di EventKu!'
+                : 'Berhasil masuk dengan akun Google!');
         } catch (\Throwable $e) {
+            \Log::error('Google OAuth callback failed: '.$e->getMessage());
+
             return redirect()->route('login')->with('error', 'Gagal masuk dengan Google. Silakan coba lagi.');
         }
     }

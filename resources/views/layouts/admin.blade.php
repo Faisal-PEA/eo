@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,600&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="{{ asset('css/theme.css') }}?v=2" rel="stylesheet">
+    <link href="{{ asset('css/theme.css') }}?v=5" rel="stylesheet">
     @stack('head')
 </head>
 <body>
@@ -90,7 +90,31 @@
     </main>
 </div>
 
+<div class="modal fade" id="buktiModal" tabindex="-1" aria-labelledby="buktiModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="buktiModalLabel">Bukti transfer</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+            </div>
+            <div class="modal-body text-center">
+                <img id="buktiModalImage" src="" alt="Bukti transfer" class="img-fluid" style="max-height:75vh;object-fit:contain">
+                <div><a id="buktiModalOpen" href="#" target="_blank" rel="noopener" class="btn btn-ghost btn-sm mt-3">Buka di tab baru</a></div>
+            </div>
+        </div>
+    </div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    document.addEventListener('click', function (event) {
+        const trigger = event.target.closest('[data-bukti-src]');
+        if (! trigger) return;
+        const src = trigger.dataset.buktiSrc;
+        document.getElementById('buktiModalImage').src = src;
+        document.getElementById('buktiModalOpen').href = src;
+    });
+</script>
 @stack('scripts')
 </body>
 </html>

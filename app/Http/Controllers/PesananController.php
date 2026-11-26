@@ -71,7 +71,7 @@ class PesananController extends Controller
             $total = (float) $paket->harga;
             $addonData = [];
 
-            foreach ((array) $request->addons as $addonId) {
+            foreach ((array) ($data['addons'] ?? []) as $addonId) {
                 $addon = Addon::active()->find($addonId);
                 if ($addon) {
                     $subtotal = (float) $addon->harga;

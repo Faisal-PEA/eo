@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Pembayaran;
 use App\Models\Pesanan;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -83,6 +84,58 @@ class LaporanController extends Controller
             }
             fclose($out);
         }, 'laporan-'.$from->format('Ymd').'-'.$to->format('Ymd').'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
+    public function exportPdf(Request $request)
+    {
+        [$from, $to] = $this->range($request);
+
+        $orders = Pesanan::with(['user', 'paket'])
+            ->whereBetween('tanggal_event', [$from->toDateString(), $to->toDateString()])
+            ->orderBy('tanggal_event')
+            ->get();
+
+        $payments = Pembayaran::where('status', 'verified')
+            ->whereBetween('created_at', [$from->copy()->startOfDay(), $to->copy()->endOfDay()]);
+
+        $totalMasuk = (float) (clone $payments)->sum('jumlah');
+        $totalNilai = (float) $orders->sum('total_harga');
+        $totalDibayar = (float) $orders->sum(fn ($o) => $o->paid_total);
+
+        $pdf = Pdf::loadView('admin.laporan_pdf', [
+            'orders' => $orders,
+            'from' => $from,
+            'to' => $to,
+            'totalMasuk' => $totalMasuk,
+            'totalNilai' => $totalNilai,
+            'totalDibayar' => $totalDibayar,
+        ])
+            ->setPaper('a4', 'landscape')
+            ->setOption('defaultFont', 'DejaVu Sans');
+
+        return $pdf->download('laporan-'.$from->format('Ymd').'-'.$to->format('Ymd').'.pdf');
+    }
+
+    public function exportPembayaranPdf(Request $request)
+    {
+        [$from, $to] = $this->range($request);
+
+        $payments = Pembayaran::with(['pesanan.user', 'pesanan.paket'])
+            ->where('status', 'verified')
+            ->whereBetween('created_at', [$from->copy()->startOfDay(), $to->copy()->endOfDay()])
+            ->orderBy('created_at')
+            ->get();
+
+        $pdf = Pdf::loadView('admin.pembayaran_pdf', [
+            'payments' => $payments,
+            'from' => $from,
+            'to' => $to,
+            'total' => (float) $payments->sum('jumlah'),
+        ])
+            ->setPaper('a4', 'landscape')
+            ->setOption('defaultFont', 'DejaVu Sans');
+
+        return $pdf->download('pembayaran-verifikasi-'.$from->format('Ymd').'-'.$to->format('Ymd').'.pdf');
     }
 
     public function exportPembayaran(Request $request): StreamedResponse

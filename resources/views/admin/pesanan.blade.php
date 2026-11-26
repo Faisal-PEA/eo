@@ -38,14 +38,14 @@
         <form method="POST" action="{{ route('admin.pesanan.bulkStatus') }}" id="bulkForm" class="toolbar" style="background:var(--surface);border:1px solid var(--line);padding:12px">
             @csrf
             <strong style="font-size:13px">Aksi massal</strong>
-            <select name="status" required>
+            <select id="bulkStatus" name="status" required>
                 <option value="">Pilih status…</option>
                 @foreach(\App\Models\Pesanan::STATUSES as $value => $label)
                     <option value="{{ $value }}">{{ $label }}</option>
                 @endforeach
             </select>
             <input class="input grow" name="note" placeholder="Catatan perubahan (opsional)">
-            <button class="btn btn-sm btn-accent" type="submit" onclick="return confirm('Terapkan status ke pesanan terpilih?')">Terapkan</button>
+            <span class="help" style="margin:0">Langsung diterapkan saat status dipilih.</span>
         </form>
     @endif
 
@@ -116,6 +116,16 @@
     <script>
         const all = document.getElementById('checkAll');
         all?.addEventListener('change', () => document.querySelectorAll('.rowCheck').forEach(c => c.checked = all.checked));
+
+        document.getElementById('bulkStatus')?.addEventListener('change', function () {
+            if (! this.value) return;
+            if (document.querySelectorAll('.rowCheck:checked').length === 0) {
+                alert('Pilih minimal satu pesanan terlebih dahulu.');
+                this.value = '';
+                return;
+            }
+            document.getElementById('bulkForm').submit();
+        });
     </script>
     @endpush
 @endsection

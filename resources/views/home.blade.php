@@ -16,14 +16,26 @@
             </div>
             <aside class="hero-side">
                 <div class="eyebrow">Pendekatan kami</div>
-                <div class="figure">01</div>
-                <p>Dengar dulu. Rancang kemudian. Setiap acara dimulai dari percakapan, bukan dari daftar harga.</p>
-                <hr class="rule" style="margin:22px 0">
+                <p class="hero-note-lead">Dengar dulu. Rancang kemudian.</p>
+                <p>Setiap acara dimulai dari percakapan, bukan dari daftar harga.</p>
+                <hr class="rule">
                 <div class="eyebrow">Yang kami jaga</div>
-                <p style="margin-top:8px">Waktu Anda, anggaran Anda, dan ketenangan hari besar.</p>
+                <div class="hero-tags">
+                    <span>Waktu Anda</span>
+                    <span>Anggaran Anda</span>
+                    <span>Ketenangan hari besar</span>
+                </div>
             </aside>
         </div>
     </section>
+
+    <div class="promise-strip">
+        <div class="container inner">
+            <span>Konsultasi awal tanpa biaya</span>
+            <span>Paket yang bisa disesuaikan</span>
+            <span>Pendampingan sampai hari acara</span>
+        </div>
+    </div>
 
     <section class="section">
         <div class="container">

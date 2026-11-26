@@ -43,20 +43,23 @@
 
                     @if(in_array($pesanan->status, ['pending', 'dp_paid']) && $pesanan->remaining > 0)
                         <div class="panel">
-                            <div class="panel-head"><h2>Bayar online</h2></div>
-                            <p style="font-size:13.5px;color:var(--muted);margin-top:0">Pembayaran diproses oleh Midtrans. Status diperbarui otomatis setelah transaksi berhasil.</p>
-                            <div style="display:flex;gap:8px;flex-wrap:wrap">
-                                @if($pesanan->paid_total <= 0)
-                                    <button class="btn btn-accent" type="button" onclick="payMidtrans('dp')" @disabled(! config('services.midtrans.client_key'))>Bayar DP {{ rupiah($pesanan->dp_amount) }}</button>
-                                @endif
-                                <button class="btn" type="button" onclick="payMidtrans('pelunasan')" @disabled(! config('services.midtrans.client_key'))>Bayar sisa {{ rupiah($pesanan->remaining) }}</button>
+                            <div class="panel-head"><h2>Pilih metode pembayaran</h2></div>
+                            <div class="pay-methods" role="tablist" aria-label="Metode pembayaran">
+                                <button type="button" class="pay-option active" role="tab" aria-selected="true" aria-controls="panel-manual" data-pay-method="manual">
+                                    <span class="pay-option-title">Transfer manual</span>
+                                    <span class="pay-option-desc">Transfer ke rekening, lalu unggah bukti transfer.</span>
+                                </button>
+                                <button type="button" class="pay-option" role="tab" aria-selected="false" aria-controls="panel-midtrans" data-pay-method="midtrans" @disabled(! config('services.midtrans.client_key'))>
+                                    <span class="pay-option-title">Midtrans</span>
+                                    <span class="pay-option-desc">Kartu, QRIS, atau e-wallet — status otomatis terverifikasi.</span>
+                                </button>
                             </div>
                             @if(! config('services.midtrans.client_key'))
-                                <div class="help">Pembayaran online belum aktif. Gunakan transfer manual di bawah.</div>
+                                <div class="help">Midtrans belum aktif. Isi kunci Server Key dan Client Key di pengaturan.</div>
                             @endif
                         </div>
 
-                        <div class="panel">
+                        <div class="panel" id="panel-manual" role="tabpanel">
                             <div class="panel-head"><h2>Transfer manual</h2></div>
                             <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px">
                                 <div>
@@ -92,6 +95,17 @@
                                     </div>
                                     <button class="btn btn-block" type="submit">Unggah bukti</button>
                                 </form>
+                            </div>
+                        </div>
+
+                        <div class="panel" id="panel-midtrans" role="tabpanel" hidden>
+                            <div class="panel-head"><h2>Bayar dengan Midtrans</h2></div>
+                            <p style="font-size:13.5px;color:var(--muted);margin-top:0">Pembayaran diproses oleh Midtrans. Status diperbarui otomatis setelah transaksi berhasil.</p>
+                            <div style="display:flex;gap:8px;flex-wrap:wrap">
+                                @if($pesanan->paid_total <= 0)
+                                    <button class="btn btn-accent" type="button" onclick="payMidtrans('dp')">Bayar DP {{ rupiah($pesanan->dp_amount) }}</button>
+                                @endif
+                                <button class="btn" type="button" onclick="payMidtrans('pelunasan')">Bayar sisa {{ rupiah($pesanan->remaining) }}</button>
                             </div>
                         </div>
                     @endif
@@ -166,6 +180,20 @@
 <script>
     const csrf = document.querySelector('meta[name="csrf-token"]').content;
     const pesananId = {{ $pesanan->id }};
+    const payOptions = document.querySelectorAll('[data-pay-method]');
+
+    payOptions.forEach(function (button) {
+        button.addEventListener('click', function () {
+            payOptions.forEach(function (other) {
+                const active = other === button;
+                other.classList.toggle('active', active);
+                other.setAttribute('aria-selected', active ? 'true' : 'false');
+            });
+            const manual = button.dataset.payMethod === 'manual';
+            document.getElementById('panel-manual').hidden = !manual;
+            document.getElementById('panel-midtrans').hidden = manual;
+        });
+    });
 
     async function payMidtrans(tipe) {
         if (typeof snap === 'undefined') {

@@ -25,10 +25,11 @@
                 <button class="btn btn-accent btn-block" type="submit">Masuk</button>
             </form>
 
-            @if(config('services.google.client_id'))
-                <div style="text-align:center;margin:18px 0;color:var(--muted);font-size:12px">atau</div>
-                <a href="{{ route('auth.google') }}" class="btn btn-ghost btn-block">Masuk dengan Google</a>
-            @endif
+            <div class="auth-divider"><span>atau</span></div>
+            <a href="{{ route('auth.google') }}" class="btn btn-google btn-block">
+                <span class="google-mark" aria-hidden="true">G</span>
+                Masuk dengan Google
+            </a>
 
             <div class="auth-alt">Belum punya akun? <a href="{{ route('register') }}">Daftar</a></div>
         </div>

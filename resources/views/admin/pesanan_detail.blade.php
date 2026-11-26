@@ -74,7 +74,7 @@
                                     @if(auth()->user()->canManageFinance())
                                         <div class="actions">
                                             @if($pay->bukti_transfer && $pay->bukti_transfer !== 'midtrans_auto' && $pay->bukti_transfer !== 'manual_admin')
-                                                <a class="btn btn-ghost btn-sm" href="{{ asset('uploads/bukti/'.$pay->bukti_transfer) }}" target="_blank">Bukti</a>
+                                                <button type="button" class="btn btn-ghost btn-sm" data-bs-toggle="modal" data-bs-target="#buktiModal" data-bukti-src="{{ asset('uploads/bukti/'.$pay->bukti_transfer) }}">Bukti</button>
                                             @endif
                                             @if($pay->status === 'pending')
                                                 <form method="POST" action="{{ route('admin.pembayaran.verifikasi', $pay->id) }}">

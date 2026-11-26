@@ -17,8 +17,8 @@ use App\Http\Controllers\PesananController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
-Route::get('/paket', [PaketController::class, 'index'])->name('paket.index');
-Route::get('/paket/{id}', [PaketController::class, 'show'])->name('paket.show')->whereNumber('id');
+Route::get('/paket', [PaketController::class, 'index'])->middleware('customer')->name('paket.index');
+Route::get('/paket/{id}', [PaketController::class, 'show'])->middleware('customer')->name('paket.show')->whereNumber('id');
 Route::get('/galeri', [GaleriController::class, 'index'])->name('galeri.index');
 
 Route::middleware('guest')->group(function () {
@@ -35,7 +35,7 @@ Route::get('/auth/google/callback', [AuthController::class, 'handleGoogleCallbac
 
 Route::post('/midtrans/callback', [PaymentGatewayController::class, 'callback'])->name('midtrans.callback');
 
-Route::middleware(['auth', 'role'])->group(function () {
+Route::middleware(['auth', 'role', 'customer'])->group(function () {
     Route::get('/dashboard', [PesananController::class, 'index'])->name('dashboard');
 
     Route::get('/pesanan/buat/{paket_id}', [PesananController::class, 'create'])->name('pesanan.create')->whereNumber('paket_id');
@@ -70,7 +70,9 @@ Route::middleware(['auth', 'role:admin,staff,finance'])->prefix('admin')->name('
 
         Route::get('/laporan', [LaporanController::class, 'index'])->name('laporan');
         Route::get('/laporan/export', [LaporanController::class, 'export'])->name('laporan.export');
+        Route::get('/laporan/export/pdf', [LaporanController::class, 'exportPdf'])->name('laporan.export.pdf');
         Route::get('/laporan/pembayaran/export', [LaporanController::class, 'exportPembayaran'])->name('laporan.pembayaran.export');
+        Route::get('/laporan/pembayaran/export/pdf', [LaporanController::class, 'exportPembayaranPdf'])->name('laporan.pembayaran.export.pdf');
     });
 
     Route::middleware('role:admin,staff')->group(function () {
