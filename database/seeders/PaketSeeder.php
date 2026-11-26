@@ -49,7 +49,7 @@ class PaketSeeder extends Seeder
         ];
 
         foreach ($pakets as $paket) {
-            Paket::create($paket);
+            Paket::updateOrCreate(['slug' => $paket['slug']], $paket);
         }
     }
 }

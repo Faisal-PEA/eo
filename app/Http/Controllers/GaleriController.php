@@ -7,9 +7,17 @@ use Illuminate\Http\Request;
 
 class GaleriController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $galeris = Galeri::latest()->get();
-        return view('galeri.index', compact('galeris'));
+        $query = Galeri::active()->ordered();
+
+        if ($request->filled('kategori')) {
+            $query->where('kategori', $request->kategori);
+        }
+
+        $galeris = $query->get();
+        $kategoris = Galeri::active()->distinct()->orderBy('kategori')->pluck('kategori');
+
+        return view('galeri.index', compact('galeris', 'kategoris'));
     }
 }

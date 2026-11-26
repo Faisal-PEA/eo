@@ -11,27 +11,45 @@ class Pembayaran extends Model
 
     protected $guarded = ['id'];
 
-    /**
-     * Relasi ke Pesanan
-     */
+    protected function casts(): array
+    {
+        return [
+            'verified_at' => 'datetime',
+            'jumlah' => 'float',
+        ];
+    }
+
     public function pesanan()
     {
         return $this->belongsTo(Pesanan::class);
     }
 
-    /**
-     * Accessor Fleksibel untuk Nominal Pembayaran
-     */
-    public function getNominalAttribute()
+    public function verifiedBy()
     {
-        return $this->jumlah ?? $this->jumlah_bayar ?? 0;
+        return $this->belongsTo(User::class, 'verified_by');
     }
 
-    /**
-     * Accessor Fleksibel untuk Tipe Pembayaran
-     */
-    public function getTipeAttribute()
+    public function getNominalAttribute(): float
     {
-        return $this->attributes['tipe'] ?? $this->attributes['tipe_pembayaran'] ?? 'dp';
+        return (float) ($this->jumlah ?? $this->jumlah_bayar ?? 0);
+    }
+
+    public function getTipeAttribute(): string
+    {
+        return $this->attributes['jenis'] ?? $this->attributes['tipe'] ?? $this->attributes['tipe_pembayaran'] ?? 'dp';
+    }
+
+    public function getIsMidtransAttribute(): bool
+    {
+        return $this->bukti_transfer === 'midtrans_auto';
+    }
+
+    public function getStatusLabelAttribute(): string
+    {
+        return match ($this->status) {
+            'verified' => 'Terverifikasi',
+            'rejected' => 'Ditolak',
+            default => 'Menunggu Verifikasi',
+        };
     }
 }

@@ -2,89 +2,85 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Pembayaran;
+use App\Models\Pesanan;
+use App\Services\PaymentService;
+use App\Support\Activity;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\File;
-use Illuminate\Support\Facades\Schema;
-use App\Models\Pembayaran;
-use App\Models\Pesanan;
+use Illuminate\Support\Str;
 
 class PembayaranController extends Controller
 {
-    /**
-     * Proses Unggah Bukti Transfer Customer (Fix Kolom pembayarans.metode)
-     */
     public function store(Request $request)
     {
         $request->validate([
-            'pesanan_id'      => 'required|exists:pesanans,id',
+            'pesanan_id' => 'required|exists:pesanans,id',
             'tipe_pembayaran' => 'required|in:dp,pelunasan',
-            'jumlah_bayar'    => 'required|numeric|min:1000',
-            'bukti_transfer'  => 'required|image|mimes:jpeg,png,jpg,webp|max:3072',
+            'metode' => 'required|string|max:50',
+            'bukti_transfer' => 'required|image|mimes:jpeg,png,jpg,webp|max:3072',
         ], [
             'bukti_transfer.required' => 'Wajib memilih file foto struk/bukti transfer.',
-            'bukti_transfer.image'    => 'File yang diunggah harus berupa gambar (JPG, PNG, atau WEBP).',
-            'bukti_transfer.max'      => 'Ukuran foto maksimal adalah 3 MB.',
-            'jumlah_bayar.min'        => 'Nominal pembayaran tidak valid.',
+            'bukti_transfer.image' => 'File yang diunggah harus berupa gambar (JPG, PNG, atau WEBP).',
+            'bukti_transfer.max' => 'Ukuran foto maksimal 3 MB.',
         ]);
 
-        // Pastikan pesanan milik customer yang sedang login
-        $pesanan = Pesanan::where('id', $request->pesanan_id)
+        $pesanan = Pesanan::with('pembayarans')
+            ->where('id', $request->pesanan_id)
             ->where('user_id', Auth::id())
             ->firstOrFail();
 
-        // Siapkan direktori penyimpanan bukti transfer
-        $destPath = public_path('uploads/bukti');
-        if (!File::isDirectory($destPath)) {
-            File::makeDirectory($destPath, 0755, true, true);
+        if (in_array($pesanan->status, ['cancelled', 'done'], true)) {
+            return back()->with('error', 'Pesanan ini tidak dapat menerima pembayaran.');
         }
 
-        // Upload file gambar dengan nama unik
+        $tipe = $request->tipe_pembayaran;
+
+        if ($tipe === 'dp' && $pesanan->paid_total > 0) {
+            return back()->with('error', 'DP sudah dibayar. Silakan unggah bukti pelunasan.');
+        }
+
+        $expected = PaymentService::expectedAmount($pesanan, $tipe);
+
+        if ($expected <= 0) {
+            return back()->with('error', 'Pesanan ini sudah lunas.');
+        }
+
+        $alreadyPending = $pesanan->pembayarans
+            ->where('status', 'pending')
+            ->where('jenis', $tipe)
+            ->isNotEmpty();
+
+        if ($alreadyPending) {
+            return back()->with('error', 'Sudah ada bukti pembayaran '.strtoupper($tipe).' yang menunggu verifikasi.');
+        }
+
+        $dest = public_path('uploads/bukti');
+        if (! File::isDirectory($dest)) {
+            File::makeDirectory($dest, 0755, true, true);
+        }
+
         $file = $request->file('bukti_transfer');
-        $fileName = 'bukti_' . time() . '_' . uniqid() . '.' . $file->extension();
-        $file->move($destPath, $fileName);
+        $fileName = 'bukti_'.time().'_'.Str::random(8).'.'.strtolower($file->getClientOriginalExtension());
+        $file->move($dest, $fileName);
 
-        // Siapkan data pembayaran adaptif terhadap seluruh kolom di tabel pembayarans
-        $pembayaranData = [
-            'pesanan_id'     => $pesanan->id,
+        $pembayaran = Pembayaran::create([
+            'pesanan_id' => $pesanan->id,
+            'jumlah' => $expected,
+            'jenis' => $tipe,
+            'metode' => $request->metode,
             'bukti_transfer' => $fileName,
-            'status'         => 'pending',
-        ];
+            'status' => 'pending',
+        ]);
 
-        // 1. Nominal Pembayaran (jumlah / jumlah_bayar)
-        if (Schema::hasColumn('pembayarans', 'jumlah')) {
-            $pembayaranData['jumlah'] = $request->jumlah_bayar;
-        }
-        if (Schema::hasColumn('pembayarans', 'jumlah_bayar')) {
-            $pembayaranData['jumlah_bayar'] = $request->jumlah_bayar;
-        }
-
-        // 2. Tipe/Jenis Pembayaran (jenis / tipe / tipe_pembayaran)
-        if (Schema::hasColumn('pembayarans', 'jenis')) {
-            $pembayaranData['jenis'] = $request->tipe_pembayaran;
-        }
-        if (Schema::hasColumn('pembayarans', 'tipe')) {
-            $pembayaranData['tipe'] = $request->tipe_pembayaran;
-        }
-        if (Schema::hasColumn('pembayarans', 'tipe_pembayaran')) {
-            $pembayaranData['tipe_pembayaran'] = $request->tipe_pembayaran;
-        }
-
-        // 3. Kolom Metode Pembayaran (metode / metode_pembayaran)
-        if (Schema::hasColumn('pembayarans', 'metode')) {
-            $pembayaranData['metode'] = 'Transfer Bank';
-        }
-        if (Schema::hasColumn('pembayarans', 'metode_pembayaran')) {
-            $pembayaranData['metode_pembayaran'] = 'Transfer Bank';
-        }
-
-        // Simpan data pembayaran ke database
-        Pembayaran::create($pembayaranData);
-
-        // Sentuh pesanan agar updated_at terbarui untuk urutan paling atas di admin
         $pesanan->touch();
+        Activity::record('payment.uploaded', 'Bukti '.strtoupper($tipe).' diunggah untuk '.$pesanan->kode_pesanan, $pesanan, [
+            'payment_id' => $pembayaran->id,
+            'amount' => $expected,
+        ]);
 
         return redirect()->route('pesanan.show', $pesanan->id)
-            ->with('success', 'Bukti transfer berhasil diunggah! Tim Admin EventKu akan segera memverifikasi pembayaran Anda.');
+            ->with('success', 'Bukti transfer berhasil diunggah. Mohon tunggu verifikasi admin.');
     }
 }

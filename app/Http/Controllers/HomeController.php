@@ -2,16 +2,16 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Galeri;
 use App\Models\Paket;
-use Illuminate\Http\Request;
 
 class HomeController extends Controller
 {
     public function index()
     {
-        // Ambil 4 paket aktif teratas untuk ditampilkan di landing page
-        $pakets = Paket::where('is_active', true)->take(4)->get();
+        $pakets = Paket::active()->ordered()->take(4)->get();
+        $galeris = Galeri::active()->ordered()->take(6)->get();
 
-        return view('home', compact('pakets'));
+        return view('home', compact('pakets', 'galeris'));
     }
 }

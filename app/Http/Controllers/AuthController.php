@@ -2,103 +2,105 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
+use GuzzleHttp\Client;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Laravel\Socialite\Facades\Socialite;
-use GuzzleHttp\Client;
-use App\Models\User;
 
 class AuthController extends Controller
 {
-    /**
-     * Tampilkan Halaman Login
-     */
     public function showLogin()
     {
         if (Auth::check()) {
             return redirect()->route('home');
         }
+
         return view('auth.login');
     }
 
-    /**
-     * Proses Login Manual
-     */
     public function login(Request $request)
     {
         $credentials = $request->validate([
-            'email'    => 'required|email',
-            'password' => 'required',
+            'email' => 'required|email',
+            'password' => 'required|string',
         ]);
 
-        if (Auth::attempt($credentials)) {
-            $request->session()->regenerate();
+        $key = Str::lower($credentials['email']).'|'.$request->ip();
 
-            if (Auth::user()->role === 'admin') {
-                return redirect()->route('admin.dashboard')->with('success', 'Selamat datang kembali, Admin!');
-            }
-
-            return redirect()->intended(route('home'))->with('success', 'Berhasil masuk ke akun Anda!');
+        if (RateLimiter::tooManyAttempts($key, 5)) {
+            return back()->withErrors([
+                'email' => 'Terlalu banyak percobaan. Coba lagi dalam '.RateLimiter::availableIn($key).' detik.',
+            ])->onlyInput('email');
         }
 
-        return back()->withErrors([
-            'email' => 'Email atau password yang Anda masukkan tidak sesuai.',
-        ])->onlyInput('email');
+        if (! Auth::attempt($credentials, $request->boolean('remember'))) {
+            RateLimiter::hit($key, 60);
+
+            return back()->withErrors([
+                'email' => 'Email atau password yang Anda masukkan tidak sesuai.',
+            ])->onlyInput('email');
+        }
+
+        $user = Auth::user();
+
+        if ($user->isSuspended()) {
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return back()->withErrors(['email' => 'Akun Anda ditangguhkan. Hubungi admin.'])->onlyInput('email');
+        }
+
+        RateLimiter::clear($key);
+        $request->session()->regenerate();
+        $user->forceFill(['last_login_at' => now()])->save();
+
+        if ($user->canManageOperations() || $user->canManageFinance()) {
+            return redirect()->route('admin.dashboard')->with('success', 'Selamat datang kembali, '.$user->name.'!');
+        }
+
+        return redirect()->intended(route('home'))->with('success', 'Berhasil masuk ke akun Anda!');
     }
 
-    /**
-     * Tampilkan Halaman Register
-     */
     public function showRegister()
     {
         if (Auth::check()) {
             return redirect()->route('home');
         }
+
         return view('auth.register');
     }
 
-    /**
-     * Proses Register Manual
-     */
     public function register(Request $request)
     {
-        $rules = [
-            'name'     => 'required|string|max:255',
-            'email'    => 'required|string|email|max:255|unique:users',
-            'password' => 'required|string|min:6',
-        ];
+        $data = $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|string|email|max:255|unique:users',
+            'telepon' => 'nullable|string|max:20',
+            'password' => 'required|string|min:8|confirmed',
+        ]);
 
-        // Jika tabel memiliki kolom no_hp, validasi no_hp
-        if (Schema::hasColumn('users', 'no_hp')) {
-            $rules['no_hp'] = 'required|string|max:20';
-        }
-
-        $request->validate($rules);
-
-        $userData = [
-            'name'     => $request->name,
-            'email'    => $request->email,
-            'role'     => 'customer',
-            'password' => Hash::make($request->password),
-        ];
-
-        if (Schema::hasColumn('users', 'no_hp')) {
-            $userData['no_hp'] = $request->no_hp;
-        }
-
-        $user = User::create($userData);
+        $user = User::create([
+            'name' => $data['name'],
+            'email' => $data['email'],
+            'telepon' => $data['telepon'] ?? null,
+            'role' => 'customer',
+            'status' => 'active',
+            'password' => Hash::make($data['password']),
+            'last_login_at' => now(),
+        ]);
 
         Auth::login($user);
+        $request->session()->regenerate();
 
-        return redirect()->route('home')->with('success', 'Pendaftaran akun berhasil! Selamat datang di EventKu.');
+        return redirect()->route('home')->with('success', 'Pendaftaran berhasil. Selamat datang di EventKu.');
     }
 
-    /**
-     * Logout
-     */
     public function logout(Request $request)
     {
         Auth::logout();
@@ -108,74 +110,63 @@ class AuthController extends Controller
         return redirect()->route('home')->with('success', 'Anda telah berhasil logout.');
     }
 
-    /**
-     * Redirect Pengguna ke Halaman Consent Google OAuth
-     */
     public function redirectToGoogle()
     {
         return Socialite::driver('google')->redirect();
     }
 
-    /**
-     * Handle Callback Balasan dari Google
-     */
-    public function handleGoogleCallback()
+    public function handleGoogleCallback(Request $request)
     {
         try {
-            // Bypass verifikasi sertifikat lokal (mengatasi cURL error 77 sertifikat di Windows)
             $googleUser = Socialite::driver('google')
-                ->setHttpClient(new Client(['verify' => false]))
+                ->setHttpClient(new Client(['verify' => ! config('services.google.insecure_ssl', false)]))
                 ->user();
 
-            // 1. Cari user berdasarkan google_id atau email
             $user = User::where('google_id', $googleUser->getId())
-                        ->orWhere('email', $googleUser->getEmail())
-                        ->first();
+                ->orWhere('email', $googleUser->getEmail())
+                ->first();
 
             if ($user) {
-                // Update avatar & id jika sebelumnya mendaftar secara manual
-                $updateData = [
-                    'google_id' => $googleUser->getId(),
-                ];
-
+                $update = ['google_id' => $googleUser->getId()];
                 if (Schema::hasColumn('users', 'avatar')) {
-                    $updateData['avatar'] = $googleUser->getAvatar();
+                    $update['avatar'] = $googleUser->getAvatar();
                 }
-
-                $user->update($updateData);
+                if (! $user->last_login_at) {
+                    $update['last_login_at'] = now();
+                }
+                $user->update($update);
             } else {
-                // 2. Buat akun customer baru secara dinamis & aman sesuai kolom database yang ada
-                $newUserData = [
-                    'name'      => $googleUser->getName(),
-                    'email'     => $googleUser->getEmail(),
+                $newUser = [
+                    'name' => $googleUser->getName() ?: $googleUser->getNickname(),
+                    'email' => $googleUser->getEmail(),
                     'google_id' => $googleUser->getId(),
-                    'role'      => 'customer',
-                    'password'  => Hash::make(Str::random(16)),
+                    'role' => 'customer',
+                    'status' => 'active',
+                    'password' => Hash::make(Str::random(24)),
+                    'last_login_at' => now(),
                 ];
 
                 if (Schema::hasColumn('users', 'avatar')) {
-                    $newUserData['avatar'] = $googleUser->getAvatar();
+                    $newUser['avatar'] = $googleUser->getAvatar();
                 }
 
-                if (Schema::hasColumn('users', 'no_hp')) {
-                    $newUserData['no_hp'] = '-';
-                }
-
-                $user = User::create($newUserData);
+                $user = User::create($newUser);
             }
 
-            // Login-kan user ke sistem
-            Auth::login($user);
+            if ($user->isSuspended()) {
+                return redirect()->route('login')->with('error', 'Akun Anda ditangguhkan. Hubungi admin.');
+            }
 
-            // Arahkan ke dashboard jika admin, atau ke home jika customer
-            if ($user->role === 'admin') {
-                return redirect()->route('admin.dashboard')->with('success', 'Selamat datang kembali, Admin!');
+            Auth::login($user);
+            $request->session()->regenerate();
+
+            if ($user->canManageOperations() || $user->canManageFinance()) {
+                return redirect()->route('admin.dashboard')->with('success', 'Selamat datang kembali, '.$user->name.'!');
             }
 
             return redirect()->route('home')->with('success', 'Berhasil masuk dengan akun Google!');
-
-        } catch (\Exception $e) {
-            return redirect()->route('login')->with('error', 'Gagal masuk dengan Google: ' . $e->getMessage());
+        } catch (\Throwable $e) {
+            return redirect()->route('login')->with('error', 'Gagal masuk dengan Google. Silakan coba lagi.');
         }
     }
 }

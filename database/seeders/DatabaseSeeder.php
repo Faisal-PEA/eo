@@ -12,6 +12,7 @@ class DatabaseSeeder extends Seeder
             UserSeeder::class,
             PaketSeeder::class,
             AddonSeeder::class,
+            DemoDataSeeder::class,
         ]);
     }
 }

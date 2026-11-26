@@ -19,7 +19,7 @@ class AddonSeeder extends Seeder
         ];
 
         foreach ($addons as $addon) {
-            Addon::create($addon);
+            Addon::updateOrCreate(['nama_addon' => $addon['nama_addon']], $addon + ['is_active' => true]);
         }
     }
 }
